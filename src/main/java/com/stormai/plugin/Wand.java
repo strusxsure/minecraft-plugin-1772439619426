@@ -1,8 +1,10 @@
 package com.stormai.plugin;
 
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Entity;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import java.util.Map;
@@ -55,6 +57,47 @@ public class Wand {
                 damage, radius, cooldown, mana, sound, particle);
     }
 
+    public String getId() {
+        return id;
+    }
+
+    public Material getMaterial() {
+        return material;
+    }
+
+    public int getCustomModelData() {
+        return customModelData;
+    }
+
+    public double getDamage() {
+        return damage;
+    }
+
+    public double getRadius() {
+        return radius;
+    }
+
+    public long getCooldownSeconds() {
+        return cooldownSeconds;
+    }
+
+    public int getManaCost() {
+        return manaCost;
+    }
+
+    public String getSound() {
+        return sound;
+    }
+
+    public String getParticle() {
+        return particle;
+    }
+
+    /** Added getter for display name used in lore */
+    public String getDisplayName() {
+        return displayName;
+    }
+
     public void applyEffect(Player player, WandManager manager) {
         // Cooldown check
         if (!manager.isOnCooldown(player.getUniqueId(), id)) {
@@ -90,9 +133,11 @@ public class Wand {
                     double x = Math.cos(angle) * rad;
                     double z = Math.sin(angle) * rad;
                     location.add(x, 0, z);
-                    for (var entity : location.getWorld().getNearbyEntities(location, rad, rad, rad)) {
+                    for (Entity entity : location.getWorld().getNearbyEntities(location, rad, rad, rad)) {
                         if (entity instanceof LivingEntity living && !living.equals(player)) {
-                            living.damage(player, (float) dmg);
+                            // Use EntityDamageEvent to apply damage (compatible with newer API)
+                            EntityDamageEvent dmgEvent = new EntityDamageEvent(player, EntityDamageEvent.DamageCause.ENTITY_ATTACK, (float) dmg);
+                            living.damage(dmgEvent);
                         }
                     }
                 }
@@ -100,16 +145,15 @@ public class Wand {
                 // Fireball / Lightning special handling
                 switch (id) {
                     case "fireball":
-                        player.launchVehicle(org.bukkit.entity.LargeFireball.class.cast(
-                                player.getWorld().spawn(player.getLocation(), org.bukkit.entity.LargeFireball.class)));
+                        player.launchProjectile(org.bukkit.entity.LargeFireball.class);
                         break;
                     case "lightning":
                         player.getWorld().strikeLightningEffect(player.getLocation());
                         break;
                     case "teleport":
                         // Short-range blink (~3 blocks)
+                        // Simple teleport forward if still within 3 blocks
                         if (player.getLocation().distance(location) < 3) {
-                            // Already targeted? Simple teleport forward
                             player.teleport(location.add(0, 0, 0));
                         }
                         break;
@@ -142,41 +186,5 @@ public class Wand {
     private void applyCooldown(java.util.UUID uuid, String id) {
         // Delegate to WandManager to store timestamp
         // Not needed here; just a marker.
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public Material getMaterial() {
-        return material;
-    }
-
-    public int getCustomModelData() {
-        return customModelData;
-    }
-
-    public double getDamage() {
-        return damage;
-    }
-
-    public double getRadius() {
-        return radius;
-    }
-
-    public long getCooldownSeconds() {
-        return cooldownSeconds;
-    }
-
-    public int getManaCost() {
-        return manaCost;
-    }
-
-    public String getSound() {
-        return sound;
-    }
-
-    public String getParticle() {
-        return particle;
     }
 }

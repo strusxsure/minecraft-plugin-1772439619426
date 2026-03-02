@@ -4,7 +4,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.*;
 
@@ -93,8 +92,9 @@ public class WandManager {
             var regManager = wg.getClass().getMethod("getRegionManager").invoke(wg);
             var mgr = regManager.getClass().getMethod("getRegionAtLocation", org.bukkit.Location.class).invoke(regManager, p.getLocation());
             var regions = mgr.getClass().getMethod("getRegions").invoke(mgr);
-            for (Object reg : regions) {
-                var name = reg.getClass().getMethod("getName").invoke(reg);
+            //noinspection unchecked
+            for (Object reg : (Iterable<?>) regions) {
+                String name = (String) reg.getClass().getMethod("getName").invoke(reg);
                 if (name.equalsIgnoreCase("magic")) return true;
             }
         } catch (Exception e) {

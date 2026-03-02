@@ -3,11 +3,13 @@ package com.stormai.plugin.commands;
 import com.stormai.plugin.Main;
 import com.stormai.plugin.Wand;
 import com.stormai.plugin.WandManager;
-import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Bukkit;
 import org.bukkit.command.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.ItemFlag;
 import org.bukkit.plugin.Plugin;
 import java.util.*;
 
@@ -46,7 +48,7 @@ public class WandCommand implements CommandExecutor, TabCompleter {
 
     private void handleGive(Player p, String label, String[] args) {
         if (!p.hasPermission("mysticwands.give")) {
-            p.sendMessage(ChatColor.NO_PERMISSION_MESSAGE);
+            p.sendMessage(ChatColor.RED + "You do not have permission.");
             return;
         }
         if (args.length < 3) {
@@ -77,7 +79,7 @@ public class WandCommand implements CommandExecutor, TabCompleter {
                 ChatColor.GRAY + "Mana: " + wand.getManaCost(),
                 ChatColor.GRAY + "Cooldown: " + wand.getCooldownSeconds() + "s"
         ));
-        meta.addItemFlags(org.bukkit.ItemFlag.HIDE_ATTRIBUTES);
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
         meta.setCustomModelData(wand.getCustomModelData());
         item.setItemMeta(meta);
 
@@ -87,7 +89,7 @@ public class WandCommand implements CommandExecutor, TabCompleter {
 
     private void handleList(Player p) {
         if (!p.hasPermission("mysticwands.list")) {
-            p.sendMessage(ChatColor.NO_PERMISSION_MESSAGE);
+            p.sendMessage(ChatColor.RED + "You do not have permission.");
             return;
         }
         p.sendMessage(ChatColor.YELLOW + "Registered wands:");
@@ -99,7 +101,7 @@ public class WandCommand implements CommandExecutor, TabCompleter {
 
     private void handleReload(Player p) {
         if (!p.hasPermission("mysticwands.reload")) {
-            p.sendMessage(ChatColor.NO_PERMISSION_MESSAGE);
+            p.sendMessage(ChatColor.RED + "You do not have permission.");
             return;
         }
         manager.loadWands();
@@ -118,7 +120,7 @@ public class WandCommand implements CommandExecutor, TabCompleter {
             }
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("give")) {
-            // Player name suggestions
+            // Player name suggestions could be added here
             return new java.util.ArrayList<>();
         }
         return new java.util.ArrayList<>();
