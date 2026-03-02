@@ -1,0 +1,6 @@
+name: MysticWands
+version: 1.0
+main: com.stormai.plugin.Main
+api-version: 1.21
+author: StormAI
+description: Fully customizable magic wands with unique abilities.
