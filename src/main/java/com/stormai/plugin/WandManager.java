@@ -102,4 +102,9 @@ public class WandManager {
         }
         return false;
     }
+
+    /** Expose the plugin instance for scheduling tasks */
+    public Plugin getPlugin() {
+        return plugin;
+    }
 }

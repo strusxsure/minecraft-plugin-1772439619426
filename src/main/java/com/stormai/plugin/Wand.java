@@ -2,9 +2,9 @@ package com.stormai.plugin;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-
 import java.util.Map;
 
 public class Wand {
@@ -86,18 +86,13 @@ public class Wand {
                 double dmg = damage;
                 double rad = radius;
                 var location = player.getLocation();
-                var circles = org.bukkit.util.Vector;
                 for (double angle = 0; angle < Math.PI * 2; angle += Math.PI / 4) {
                     double x = Math.cos(angle) * rad;
                     double z = Math.sin(angle) * rad;
                     location.add(x, 0, z);
                     for (var entity : location.getWorld().getNearbyEntities(location, rad, rad, rad)) {
-                        if (entity instanceof org.bukkit.entity.LivingEntity living && !living.equals(player)) {
-                            org.bukkit.attribute.AttributeInstance attr = living.getAttribute(org.bukkit.attribute.Attribute.GENERIC_ATTACK_DAMAGE);
-                            if (attr != null) {
-                                attr.setBaseValue(dmg);
-                                living.damagemerchantilye(player, dmg);
-                            }
+                        if (entity instanceof LivingEntity living && !living.equals(player)) {
+                            living.damage(player, (float) dmg);
                         }
                     }
                 }
@@ -122,15 +117,15 @@ public class Wand {
                         // Freeze nearest entity in radius
                         var closest = player.getWorld().getNearbyEntities(player.getLocation(), radius, radius, radius)
                                 .stream()
-                                .filter(e -> e instanceof org.bukkit.entity.LivingEntity)
+                                .filter(e -> e instanceof LivingEntity)
                                 .min(java.util.Comparator.comparing(e -> e.getLocation().distance(player.getLocation())))
                                 .orElse(null);
                         if (closest != null) {
                             // Apply slowness effect as a simple “freeze”
-                            var attr = ((org.bukkit.entity.LivingEntity) closest).getAttribute(org.bukkit.attribute.Attribute.GENERIC_MOVEMENT_SPEED);
+                            var attr = ((LivingEntity) closest).getAttribute(org.bukkit.attribute.Attribute.GENERIC_MOVEMENT_SPEED);
                             if (attr != null) attr.setBaseValue(0);
                             // Schedule return after 2 seconds
-                            Bukkit.getScheduler().runTaskLater(this.getPlugin(), () -> {
+                            Bukkit.getScheduler().runTaskLater(manager.getPlugin(), () -> {
                                 if (attr != null) attr.setBaseValue(1);
                             }, 40L);
                         }

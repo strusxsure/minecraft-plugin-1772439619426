@@ -9,8 +9,6 @@ import org.bukkit.command.*;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.util.Commands;
-
 import java.util.*;
 
 public class WandCommand implements CommandExecutor, TabCompleter {
